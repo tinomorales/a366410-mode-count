@@ -1,15 +1,28 @@
-# A366410: dimension equals the number of ordered sine modes
+# A366410 in Lean 4
 
-`ModeCount.lean` relates the rational nullity in the Left to Solve statement to the number of ordered triples of genuine path frequencies with product two. This is the spectral counting step, preceding the cyclotomic classification.
+For a cubical board of side `3*n-1`, A366410 counts the dimension over the rationals of the fillings in which each cell equals the sum of its neighbours. This project formalizes parts of the dimension calculation.
 
-The checker compiles with Lean v4.33.1 and Mathlib 0df444a360eaa60ab8c11dca51a86af692955474. The upstream statement (including its original conjecture) is by Sudharsan Rajendiran. The sine basis, matrix identities and the diagonalization calculation are adapted from NOELOO6's [Apache-2.0 proof at revision 4dd0a70](https://github.com/NOELOO6/open-math-agents/blob/4dd0a70bd2810222bd907403d671da786195a470/proofs/oeis-a366410.lean). The workflow prints the axioms of the new theorem to check its independence from the unproved upstream conjecture.
+| Lean theorem | Result |
+| --- | --- |
+| `A366410.dimension_eq_mode_count` | The dimension equals the number of ordered triples of path modes with eigenvalue product two. |
+| `A366410.mode_order_patterns_refined` | Up to permutation, the normalized 2-adic weights are (1,0,0) or (1/2,1/4,1/4). Two twelfth-order roots cannot occur. |
+| `A366410.reciprocal_modes_iff` | Two path eigenvalues multiply to one exactly at normalized one-based frequencies (1/2,1/2), (1/5,3/5), or (3/5,1/5). |
+| `A366410.full_weight_mode_count` | For every positive n, triples containing an order-six root contribute exactly 3 if n is even plus 6 if n is divisible by 5. Both contributions apply at multiples of 10. |
 
-With elan and sufficient disk space, reproduce locally with `lake update`, `lake exe cache get`, and `lake build ModeCount`.
+For the last row, the one-based triples are all distinct permutations of (n,3n/2,3n/2) when n is even and (n,3n/5,9n/5) when 5 divides n. The remaining branch for the full dimension formula has orders 12, 24, 24.
 
-## Order patterns
+## Reproduce
 
-OrderPatterns.lean proves A366410.mode_order_patterns for three genuine path modes with eigenvalue product two. Up to permutation their normalized 2-adic weights have the values (1,0,0), (1/2,1/2,0), or (1/2,1/4,1/4). This necessary condition is one step toward the exact dimension formula.
+The project uses Lean 4.33.1 and Mathlib revision `0df444a360eaa60ab8c11dca51a86af692955474`. With elan installed, run the following commands in the repository root.
 
-Build both results with `lake update`, `lake exe cache get`, and `lake build ModeCount OrderPatterns`. Each theorem has a corresponding `#print axioms` in its source. Both use propext, Classical.choice and Quot.sound. The upstream conjecture in OMAStatements retains its original placeholder.
+```sh
+lake update
+lake exe cache get
+lake build ModeCount OrderPatterns OrderTwelve ReciprocalModes
+```
 
-Lean source revision: f803c49ad26366824a084bfe7f1477f2afbf3b4e.
+The source files print the axioms of the checked results. GitHub Actions compiles the Lean files and saves the proof sources and logs as a downloadable artifact.
+
+## Credits
+
+The upstream problem statement is by Sudharsan Rajendiran. The path diagonalization, cyclotomic realization and bounds on reciprocal algebraic integers are adapted from NOELOO6's Apache-2.0 proof at revision 4dd0a70. The original upstream conjecture retains its placeholder. The theorems above have their own axiom checks. [Upstream proof](https://github.com/NOELOO6/open-math-agents/blob/4dd0a70bd2810222bd907403d671da786195a470/proofs/oeis-a366410.lean) · [Left to Solve problem](https://lefttosolve.com/p/oeis-a366410)

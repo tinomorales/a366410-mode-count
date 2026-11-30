@@ -1,6 +1,6 @@
 name = "a366410"
 version = "0.1.0"
-defaultTargets = ["ModeCount", "OrderPatterns"]
+defaultTargets = ["ModeCount", "OrderPatterns", "OrderTwelve", "ReciprocalModes"]
 
 [[require]]
 name = "mathlib"
@@ -18,3 +18,9 @@ name = "ModeCount"
 
 [[lean_lib]]
 name = "OrderPatterns"
+
+[[lean_lib]]
+name = "OrderTwelve"
+
+[[lean_lib]]
+name = "ReciprocalModes"

@@ -39,3 +39,27 @@ jobs:
           compile OrderPatterns | tee "$RUNNER_TEMP/order-patterns.log"
           grep -F "A366410.mode_order_patterns" "$RUNNER_TEMP/order-patterns.log"
           if grep -q sorryAx "$RUNNER_TEMP/order-patterns.log"; then exit 1; fi
+          compile OrderTwelve | tee "$GITHUB_WORKSPACE/order-twelve.log"
+          grep -Fx "'A366410.no_two_order_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]" "$GITHUB_WORKSPACE/order-twelve.log"
+          grep -Fx "'A366410.mode_order_patterns_refined' depends on axioms: [propext, Classical.choice, Quot.sound]" "$GITHUB_WORKSPACE/order-twelve.log"
+          compile ReciprocalModes | tee "$GITHUB_WORKSPACE/reciprocal.log"
+          grep -Fx "'A366410.reciprocal_modes_iff' depends on axioms: [propext, Classical.choice, Quot.sound]" "$GITHUB_WORKSPACE/reciprocal.log"
+          grep -Fx "'A366410.full_weight_mode_count' depends on axioms: [propext, Classical.choice, Quot.sound]" "$GITHUB_WORKSPACE/reciprocal.log"
+          grep -Fx "'A366410.full_weight_iff_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]" "$GITHUB_WORKSPACE/reciprocal.log"
+      - name: Archive checked proof and Lean output
+        uses: actions/upload-artifact@v4
+        with:
+          name: a366410-reciprocal-modes
+          if-no-files-found: error
+          path: |
+            ReciprocalModes.lean
+            reciprocal.log
+            OrderTwelve.lean
+            OrderPatterns.lean
+            ModeCount.lean
+            PathSpectrum.lean
+            OMAStatements/S_oeis_a366410.lean
+            lean-toolchain
+            lakefile.toml
+            LICENSE
+            order-twelve.log
