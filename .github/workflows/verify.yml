@@ -1,0 +1,41 @@
+name: Verify mode count
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 0df444a360eaa60ab8c11dca51a86af692955474
+          path: mathlib
+      - name: Prepare runner and Lean
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          curl --fail --silent --show-error https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Load pinned Mathlib
+        working-directory: mathlib
+        run: |
+          lean --version
+          lake exe cache get
+      - name: Compile definitions, path spectrum and dimension theorem
+        working-directory: mathlib
+        run: |
+          export LEAN_PATH="$GITHUB_WORKSPACE:$(lake env printenv LEAN_PATH)"
+          compile() {
+            lean --root="$GITHUB_WORKSPACE" -o "$GITHUB_WORKSPACE/$1.olean" "$GITHUB_WORKSPACE/$1.lean"
+          }
+          compile OMAStatements/S_oeis_a366410
+          compile PathSpectrum
+          set -o pipefail
+          compile ModeCount | tee "$RUNNER_TEMP/mode-count.log"
+          grep -F "A366410.dimension_eq_mode_count" "$RUNNER_TEMP/mode-count.log"
+          if grep -q sorryAx "$RUNNER_TEMP/mode-count.log"; then exit 1; fi
+          compile OrderPatterns | tee "$RUNNER_TEMP/order-patterns.log"
+          grep -F "A366410.mode_order_patterns" "$RUNNER_TEMP/order-patterns.log"
+          if grep -q sorryAx "$RUNNER_TEMP/order-patterns.log"; then exit 1; fi
